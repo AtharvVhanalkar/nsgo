@@ -796,6 +796,8 @@ type GPUFeatures struct {
 	StencilTest bool
 	// MipmapGeneration reports support for GPUOpGenerateMipmaps (box-filtered mip chains generated on the device).
 	MipmapGeneration bool
+	// InstanceStepRate reports support for a GPUVertexBufferLayout.StepRate above 1.
+	InstanceStepRate bool
 	// ImportD3D11Shared, ImportDMABuf, ImportIOSurface and ImportCUDA report support for GPUOpImportTexture of each GPUExternalTextureKind.
 	ImportD3D11Shared bool
 	ImportDMABuf      bool
@@ -873,6 +875,7 @@ func DefaultSoftwareGPUFeatures() GPUFeatures {
 		ExtendedFormats:        true,
 		StencilTest:            true,
 		MipmapGeneration:       true,
+		InstanceStepRate:       true,
 		Texture3D:              true,
 		RayQuery:               true,
 	}
