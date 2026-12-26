@@ -5367,12 +5367,12 @@ func (p *RenderPass) drawIndirect(indexed bool, buf *Buffer, offset uint64) erro
 	return nil
 }
 
-// DrawIndirect draws primitives whose arguments (vertexCount, instanceCount, firstVertex, firstInstance as four little-endian uint32 values, 16 bytes) are read from buf at byte offset. buf must have UsageIndirect, and offset must be 4-byte aligned with at least 16 bytes remaining.
+// DrawIndirect draws primitives whose arguments (vertexCount, instanceCount, firstVertex, firstInstance as four little-endian uint32 values, 16 bytes) are read from buf at byte offset. buf must have UsageIndirect, and offset must be 4-byte aligned with at least 16 bytes remaining. A firstInstance other than 0 needs Features.IndirectFirstInstance.
 func (p *RenderPass) DrawIndirect(buf *Buffer, offset uint64) error {
 	return p.drawIndirect(false, buf, offset)
 }
 
-// DrawIndexedIndirect draws indexed primitives whose arguments (indexCount, instanceCount, firstIndex as uint32, baseVertex as int32, firstInstance as uint32, 20 bytes) are read from buf at byte offset. buf must have UsageIndirect, and offset must be 4-byte aligned with at least 20 bytes remaining.
+// DrawIndexedIndirect draws indexed primitives whose arguments (indexCount, instanceCount, firstIndex as uint32, baseVertex as int32, firstInstance as uint32, 20 bytes) are read from buf at byte offset. buf must have UsageIndirect, and offset must be 4-byte aligned with at least 20 bytes remaining. A firstInstance other than 0 needs Features.IndirectFirstInstance.
 func (p *RenderPass) DrawIndexedIndirect(buf *Buffer, offset uint64) error {
 	return p.drawIndirect(true, buf, offset)
 }

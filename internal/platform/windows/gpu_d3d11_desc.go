@@ -415,6 +415,8 @@ func d3d11FeaturesForFeatureLevel(featureLevel uint32) driver.GPUFeatures {
 		ImportD3D11Shared:    true,
 		Texture3D:            true,
 		TextureCompressionBC: true,
+
+		IndirectFirstInstance: true,
 	}
 }
 
