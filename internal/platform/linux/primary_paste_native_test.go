@@ -77,6 +77,10 @@ func TestMiddleClickPasteReportsAndRespectsInputConfig(t *testing.T) {
 					x.click(80, 45, 1)
 					x.press('v', xkControl)
 				}, `report:paste("regular")`},
+				textStep{"keyboard report without a listener", func(_ *window, x *xtest) {
+					x.click(80, 135, 1)
+					x.press('v', xkControl)
+				}, ""},
 				textStep{"disable primary paste", func(w *window, _ *xtest) {
 					w.onLoop(t, func() { gObjectSetBool(gtkSettingsGetDefault(), cstr("gtk-enable-primary-paste"), 0, 0) })
 				}, ""},

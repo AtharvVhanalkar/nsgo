@@ -111,11 +111,14 @@ func (w *window) caretMoved(v *view) {
 func pasteClipboardCallback(widget uintptr, data uintptr) {
 	w, v := editorOf(widget, data)
 	// A field that takes no text takes no paste either.
-	if v == nil || !v.events.Has(driver.EventPaste) || v.inputConfig().Readonly || v.inputConfig().Disabled {
+	if v == nil || v.inputConfig().Readonly || v.inputConfig().Disabled {
 		return
 	}
 	if v.fs.Config.PasteBehavior == driver.PasteReport {
 		gSignalStopEmissionByName(widget, cstr("paste-clipboard"))
+	}
+	if !v.events.Has(driver.EventPaste) {
+		return
 	}
 	w.reportPaste(v, gtkWidgetGetClipboard(widget))
 }
