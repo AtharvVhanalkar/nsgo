@@ -1,0 +1,48 @@
+name: Verify PR 6423 native paste
+on:
+  push:
+    branches: [ci/verify-6423-native-paste]
+permissions:
+  contents: read
+jobs:
+  paste:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container:
+      image: ghcr.io/nsgo-dev/ci-linux@sha256:f461a4acd39f3c291efff32b3cd01818e38cd38e83c205a4596d0c78350bbc12
+      options: --init --shm-size=2g
+    defaults:
+      run:
+        shell: bash
+    env:
+      GDK_BACKEND: x11
+      GSK_RENDERER: cairo
+      GOMAXPROCS: '2'
+      GOFLAGS: -p=1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 9b8ae14dd3a95d2375675bbfb1808e2a2896da5b
+          persist-credentials: false
+      - uses: ./.github/actions/setup-go
+      - name: Run native paste regression on exact PR head
+        run: |
+          test "$(git rev-parse HEAD)" = 9b8ae14dd3a95d2375675bbfb1808e2a2896da5b
+          mkdir -p /tmp/nsgo-xdg
+          chmod 700 /tmp/nsgo-xdg
+          export XDG_RUNTIME_DIR=/tmp/nsgo-xdg
+          xvfb-run -a dbus-run-session -- go tool nsgo test -json -run '^TestMiddleClickPasteReportsAndRespectsInputConfig$' ./internal/platform/linux -- -count=1 | tee /tmp/paste-results.jsonl
+      - name: Require both editor variants to pass without skips
+        if: always()
+        run: |
+          python3 - <<'PYCODE'
+          import json
+          from pathlib import Path
+          events = [json.loads(s) for s in Path('/tmp/paste-results.jsonl').read_text().splitlines() if s.startswith('{')]
+          root = 'TestMiddleClickPasteReportsAndRespectsInputConfig'
+          for name in [root, root + '/single-line', root + '/multiline']:
+              result = [e['Action'] for e in events if e.get('Test') == name and e['Action'] in ('pass', 'skip', 'fail')]
+              assert result == ['pass'], (name, result)
+          assert not any(e['Action'] in ('skip', 'fail') for e in events), 'Skipped or failed test'
+          print('Both native editor variants passed; no skips.')
+          PYCODE
